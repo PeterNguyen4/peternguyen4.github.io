@@ -9,6 +9,7 @@ import {
   HOVER_OUTLINE,
   HOVER_SFX_COOLDOWN_MS,
   HOVER_SFX_VOLUME,
+  CLICK_DETUNE_CENTS,
   HOVER_SUFFIX,
   OUTLINE_LUMA,
 } from '../config/hover'
@@ -22,6 +23,10 @@ export function playHoverSound(scene: Phaser.Scene) {
   if (now - lastHoverSfx < HOVER_SFX_COOLDOWN_MS || !scene.cache.audio.exists(AUDIO.hover)) return
   lastHoverSfx = now
   scene.sound.play(AUDIO.hover, { volume: HOVER_SFX_VOLUME })
+}
+
+export function playClickSound(scene: Phaser.Scene) {
+  if (scene.cache.audio.exists(AUDIO.click)) scene.sound.play(AUDIO.click, { volume: HOVER_SFX_VOLUME, detune: CLICK_DETUNE_CENTS })
 }
 
 export function makeHoverable(scene: Phaser.Scene, image: Phaser.GameObjects.Image, textureKey: string, outlineDepth = Infinity) {

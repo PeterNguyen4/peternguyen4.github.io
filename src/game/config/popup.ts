@@ -20,13 +20,13 @@ export const POPUP_SFX_VOLUME = 0.3
 
 export const CLOSE_OFFSET = { x: -24, y: 10 }
 
-export const PROFILE_POPUP = { width: 330, height: 200 }
+export const PROFILE_POPUP = { width: 330, height: 228 }
 export const PROFILE_LAYOUT = {
   headingColor: '#8a6a47',
   headingY: 6,
   skillsY: 24,
-  projectsY: 42,
-  rowY: 50,
+  projectsY: 50,
+  rowY: 58,
   iconGap: 4,
   skillGap: 14,
   skillRowH: 20,

@@ -1,4 +1,5 @@
 import music from '../assets/audio/byte_roast.mp3'
+import clickSound from '../assets/audio/click.mp3'
 import dialogueBlip from '../assets/audio/dialogue.mp3'
 import furScratch from '../assets/audio/fur-scratch.mp3'
 import hoverSound from '../assets/audio/hover.mp3'
@@ -10,6 +11,7 @@ import thud from '../assets/audio/thud.mp3'
 import whoosh from '../assets/audio/whoosh.mp3'
 import background from '../assets/backgrounds/background.png'
 import arrow from '../assets/icons/arrow-up-right.png'
+import aws from '../assets/icons/aws.png'
 import coffee from '../assets/icons/coffee.png'
 import coffeeBeanBullet from '../assets/ui/coffee-bean-bullet.png'
 import energy from '../assets/icons/energy.png'
@@ -65,6 +67,7 @@ import steamSheet from '../assets/sprites/coffee-steam-spritesheet.png'
 
 export const TEXTURE = {
   arrow: 'arrow',
+  aws: 'aws',
   banner: 'banner',
   bannerTall: 'banner-tall',
   button: 'button',
@@ -122,6 +125,7 @@ export const TEXTURE = {
 
 export const AUDIO = {
   music: 'music',
+  click: 'click',
   dialogue: 'dialogue',
   furScratch: 'fur-scratch',
   hover: 'hover',
@@ -135,6 +139,7 @@ export const AUDIO = {
 
 export const SOUNDS = {
   [AUDIO.music]: music,
+  [AUDIO.click]: clickSound,
   [AUDIO.dialogue]: dialogueBlip,
   [AUDIO.furScratch]: furScratch,
   [AUDIO.hover]: hoverSound,
@@ -156,6 +161,7 @@ export const ANIM = {
 
 export const IMAGES = {
   [TEXTURE.arrow]: arrow,
+  [TEXTURE.aws]: aws,
   [TEXTURE.banner]: banner,
   [TEXTURE.bannerTall]: bannerTall,
   [TEXTURE.button]: buttonBase,
