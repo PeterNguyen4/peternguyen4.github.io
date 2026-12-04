@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { AUDIO, TEXTURE } from './assets'
+import { playClickSound } from './effects/hover'
 import {
   DIALOG_ARROW,
   DIALOG_BLIP_VOLUME,
@@ -169,6 +170,7 @@ export function showDialog(scene: Phaser.Scene, opts: DialogOptions) {
     scene.scale.off(Phaser.Scale.Events.RESIZE, layout)
     bobTimer.remove()
     blip?.destroy()
+    if (opts.speaker) playClickSound(scene)
     container.destroy()
     opts.onClose?.()
   })

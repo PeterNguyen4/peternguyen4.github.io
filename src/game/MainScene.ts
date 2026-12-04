@@ -78,7 +78,7 @@ import {
   VOLUME_BUTTON,
 } from './config/toolbar'
 import { TOOL_FLY_MS, TOOL_FLY_START_SCALE, TOOL_FLY_TRAIL_ALPHA, TOOL_FLY_TRAIL_FADE_MS, TOOL_FLY_TRAIL_MS, TOOL_GLOW_DELAY_MS, TOOL_GLOW_MS, TOOL_POP_SCALE, TOOL_RUMBLE_PX, TOOL_RUMBLE_STEP_MS, TOOL_RUMBLE_X } from './effects/easing'
-import { makeHoverable, makeHoverableSprite, playHoverSound } from './effects/hover'
+import { makeHoverable, makeHoverableSprite, playClickSound, playHoverSound } from './effects/hover'
 import { addBanner, BANNER_STYLE, BANNER_TALL_STYLE } from './Banner'
 import { showDialog } from './Dialog'
 import { showPopup } from './Popup'
@@ -224,6 +224,7 @@ export class MainScene extends Phaser.Scene {
     makeHoverableSprite(this, this.cat, TEXTURE.cat, SPRITESHEETS[TEXTURE.cat].frameWidth, SPRITESHEETS[TEXTURE.cat].frameHeight, () => this.petting)
     this.cat.on('pointerdown', () => {
       if (this.petting) return
+      playClickSound(this)
       this.removeTodo(2)
       this.petCat(() =>
         this.time.delayedCall(PET_DIALOG_DELAY_MS, () =>
@@ -278,6 +279,7 @@ export class MainScene extends Phaser.Scene {
     }
 
     this.profiles.once('pointerdown', () => {
+      playClickSound(this)
       this.profiles.setTexture(TEXTURE.papers)
       this.profiles.disableInteractive(true)
       this.removeTodo(0)
@@ -395,6 +397,7 @@ export class MainScene extends Phaser.Scene {
 
   private loadMusic() {
     this.load.audio(AUDIO.music, SOUNDS[AUDIO.music])
+    this.load.audio(AUDIO.click, SOUNDS[AUDIO.click])
     this.load.audio(AUDIO.dialogue, SOUNDS[AUDIO.dialogue])
     this.load.audio(AUDIO.hover, SOUNDS[AUDIO.hover])
     this.load.audio(AUDIO.itemPickup, SOUNDS[AUDIO.itemPickup])
@@ -566,11 +569,12 @@ export class MainScene extends Phaser.Scene {
       [TEXTURE.python, 'Python'],
       [TEXTURE.typescript, 'TypeScript'],
       [TEXTURE.postgresql, 'PostgreSQL'],
+      [TEXTURE.aws, 'Amazon Web Services (AWS)'],
     ]
     for (const [texture, label] of skills) {
       const icon = this.add.image(x, area.y + P.skillsY + rowShift, texture).setOrigin(0, 0.5)
       const name = text(x + icon.displayWidth + P.iconGap, area.y + P.skillsY + rowShift, label)
-      if (compact && x > left && name.x + name.width > left + innerW) {
+      if (x > left && name.x + name.width > left + innerW) {
         rowShift += P.skillRowH
         x = left
         icon.setPosition(x, area.y + P.skillsY + rowShift)
