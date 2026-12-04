@@ -25,7 +25,6 @@ import {
   COFFEE_BUFF_ROWS,
   COFFEE_BANNER,
   COFFEE_BUFF_SIZE,
-  CTA_ARROW_GAP,
   DIPLOMA_BANNER_EXTRA,
   DIPLOMA_OUTLINE_DEPTH,
   DIPLOMA_PLATE_PAD,
@@ -34,6 +33,7 @@ import {
   DIPLOMA_TRAIT_ROW_GAP,
   DIPLOMA_TRAIT_Y,
   NOSTALGIA_COLOR,
+  CTA_ARROW_GAP,
   CTA_ARROW_TINT,
   CONTACT_GMAIL,
   ERWIX_FALLBACK_URL,
@@ -53,6 +53,7 @@ import {
   ICON_GAP,
   NIGHT_COLOR,
 } from './config/coffee'
+import { CARDS } from './config/card'
 import { ITEM_COLOR, ITEM_PICKUP_VOLUME, FUR_SCRATCH_VOLUME, PAPER_VOLUME, PETER_PORTRAIT_LIFT, PETER_DIALOG_DIM, THUD_VOLUME, WHOOSH_VOLUME } from './config/dialog'
 import { COFFEE_POPUP, DIPLOMA_POPUP, PALETTE, PANEL_SLICE, POPUP_WRAP_PAD, PROFILE_LAYOUT, PROFILE_POPUP } from './config/popup'
 import { CAT_FPS, END_HOLD_MS, PAPER_SOUND_DELAY_MS, PET_SCRATCH_MS, HAND_PROFILE_FPS, PET_DIALOG_DELAY_MS, PET_FPS, PET_FRAMES, ROTATE_FADE_MS, ROTATE_FPS, ROTATE_PLAYS, ROTATE_REPEAT_DELAY_MS, PROFILE_LAST_FRAME_HOLD_MS, STEAM_FPS, TODO_HOP_MS, TODO_PAUSE_MS } from './config/timing'
@@ -64,28 +65,23 @@ import {
   TOOL_SLOTS,
   TOOLBAR_TOP,
   TOOLBAR_X,
-  TOOLTIP_ARROW,
-  TOOLTIP_CAP,
   TOOLTIP_DEPTH,
-  TOOLTIP_GAP,
-  TOOLTIP_HOP_MS,
-  TOOLTIP_LINE,
-  TOOLTIP_PAD,
-  TOOLTIP_PANEL,
-  TOOLTIP_TEXT_COLOR,
-  TOOLTIP_TEXT_Y,
+  TOOLTIP_LIFT,
   MUSIC_VOLUME,
   VOLUME_BUTTON,
 } from './config/toolbar'
 import { TOOL_FLY_MS, TOOL_FLY_START_SCALE, TOOL_FLY_TRAIL_ALPHA, TOOL_FLY_TRAIL_FADE_MS, TOOL_FLY_TRAIL_MS, TOOL_GLOW_DELAY_MS, TOOL_GLOW_MS, TOOL_POP_SCALE, TOOL_RUMBLE_PX, TOOL_RUMBLE_STEP_MS, TOOL_RUMBLE_X } from './effects/easing'
 import { makeHoverable, makeHoverableSprite, playClickSound, playHoverSound } from './effects/hover'
+import { addAvatarButton } from './Avatar'
 import { addBanner, BANNER_STYLE, BANNER_TALL_STYLE } from './Banner'
 import { showDialog } from './Dialog'
+import { showCard } from './CardView'
 import { showPopup } from './Popup'
 import { createPressHold } from './PressHold'
 import { STAR_COUNT, STAR_GAP } from './config/rating'
 import { addStars } from './Rating'
 import { addText, inkWidth } from './Text'
+import { createTooltip } from './Tooltip'
 import { GLYPH_ROWS } from './pixelFont'
 
 function openWithFallback(url: string, fallback: string) {
@@ -117,14 +113,9 @@ export class MainScene extends Phaser.Scene {
   private toolItems: Phaser.GameObjects.Image[] = []
   private toolIcons: Phaser.GameObjects.Image[] = []
   private toolLabels: string[] = [...TOOL_LABELS]
-  private tooltip!: Phaser.GameObjects.Container
-  private tooltipPanel!: Phaser.GameObjects.NineSlice
-  private tooltipPanelV!: Phaser.GameObjects.NineSlice[]
-  private tooltipLabel!: Phaser.GameObjects.Text
-  private tooltipLine!: Phaser.GameObjects.Rectangle
-  private tooltipArrow!: Phaser.GameObjects.Image
-  private tooltipHop: Phaser.Time.TimerEvent[] = []
+  private tooltip!: ReturnType<typeof createTooltip>
   private volumeButton!: Phaser.GameObjects.Image
+  private avatar!: ReturnType<typeof addAvatarButton>
   private musicOn = true
   private horizontalBar = false
   private portrait = false
@@ -184,36 +175,25 @@ export class MainScene extends Phaser.Scene {
       item.on('pointerdown', () => hold.down())
       item.on('pointerout', () => {
         hold.release(() => item.setTexture(TEXTURE.toolItem))
-        this.hideTooltip()
+        this.tooltip.hide()
       })
       const link = TOOL_LINKS[i]
       if (link) {
         item.on('pointerup', () => {
           window.open(link, '_blank', 'noopener,noreferrer')
           hold.release(() => item.setTexture(TEXTURE.toolItem))
-          this.hideTooltip()
+          this.tooltip.hide()
         })
       }
     })
-    this.tooltipPanel = this.add
-      .nineslice(0, 0, TEXTURE.tooltip, undefined, 32, 32, TOOLTIP_CAP, TOOLTIP_CAP)
-      .setOrigin(0)
-    const vertical = this.textures.get(TEXTURE.tooltipVertical)
-    vertical.add('vl', 0, 0, 0, 16, 32)
-    vertical.add('vr', 0, 16, 0, 16, 32)
-    this.tooltipPanelV = ['vl', 'vr'].map((frame) =>
-      this.add.nineslice(0, 0, TEXTURE.tooltipVertical, frame, 16, 32, frame === 'vl' ? 12 : 1, frame === 'vl' ? 2 : 12, 12, 12).setOrigin(0),
-    )
-    this.tooltipLabel = addText(this, 0, 0, '', { color: TOOLTIP_TEXT_COLOR })
-      .setOrigin(0.5)
-    this.tooltipLine = this.add.rectangle(0, 0, 1, 1, TOOLTIP_LINE.color).setOrigin(0)
-    this.tooltipArrow = this.add.image(0, 0, TEXTURE.arrow).setOrigin(0, 0.5)
-    this.tooltip = this.add
-      .container(0, 0, [this.tooltipPanel, ...this.tooltipPanelV, this.tooltipLabel, this.tooltipLine, this.tooltipArrow])
-      .setDepth(TOOLTIP_DEPTH)
-      .setVisible(false)
+    this.tooltip = createTooltip(this)
+    this.tooltip.root.setDepth(TOOLTIP_DEPTH)
     this.toolIcons = TOOL_ICONS.map((key) => this.add.image(0, 0, key).setDepth(5.5))
     this.addVolumeButton()
+    this.avatar = addAvatarButton(this, () => {
+      this.avatar.setVisible(false)
+      showCard(this, [CARDS.peter, CARDS.cat], () => this.avatar.setVisible(true))
+    })
     makeHoverable(this, this.profiles, TEXTURE.papers)
     makeHoverable(this, this.mug, TEXTURE.mug)
     makeHoverable(this, this.diploma, TEXTURE.diplomaWall, DIPLOMA_OUTLINE_DEPTH)
@@ -397,6 +377,7 @@ export class MainScene extends Phaser.Scene {
 
   private loadMusic() {
     this.load.audio(AUDIO.music, SOUNDS[AUDIO.music])
+    this.load.audio(AUDIO.card, SOUNDS[AUDIO.card])
     this.load.audio(AUDIO.click, SOUNDS[AUDIO.click])
     this.load.audio(AUDIO.dialogue, SOUNDS[AUDIO.dialogue])
     this.load.audio(AUDIO.hover, SOUNDS[AUDIO.hover])
@@ -419,7 +400,7 @@ export class MainScene extends Phaser.Scene {
     this.loadMusic()
     const frames = () => (this.musicOn ? textures.on : textures.off)
     const showTip = () => {
-      this.showTooltipAt(this.musicOn ? 'Music: ON' : 'Music: OFF', this.volumeTipX, this.volumeButton.y, false)
+      this.tooltip.show(this.musicOn ? 'Music: ON' : 'Music: OFF', this.volumeTipX, this.volumeButton.y, false)
     }
     this.volumeButton = this.add.image(0, 0, frames().base).setDepth(5.5)
     const hold = createPressHold(this)
@@ -432,7 +413,7 @@ export class MainScene extends Phaser.Scene {
       })
       .on('pointerout', () => {
         hold.release(() => this.volumeButton.setTexture(frames().base))
-        this.hideTooltip()
+        this.tooltip.hide()
       })
       .on('pointerdown', () => {
         hold.down()
@@ -480,64 +461,10 @@ export class MainScene extends Phaser.Scene {
     const slot = this.toolItems[i]
     if (!label || !this.toolIcons[i]) return
     if (this.horizontalBar) {
-      this.showTooltipAt(label, slot.x, slot.y - slot.displayHeight / 2 - 13.5, !!TOOL_LINKS[i], true)
+      this.tooltip.show(label, slot.x, slot.y - slot.displayHeight / 2 - TOOLTIP_LIFT, !!TOOL_LINKS[i], true)
       return
     }
-    this.showTooltipAt(label, slot.x + slot.displayWidth / 2, slot.y, !!TOOL_LINKS[i])
-  }
-
-  private showTooltipAt(label: string, edgeX: number, y: number, hasArrow: boolean, centered = false) {
-    if (!window.matchMedia('(hover: hover)').matches) return
-    this.tooltipLabel.setText(label)
-    const fullW = this.tooltipLabel.width
-    const labelW = inkWidth(label)
-    const arrowW = hasArrow ? TOOLTIP_ARROW.gap + TOOLTIP_ARROW.size : 0
-    const panelW = Math.max(TOOLTIP_PANEL.minWidth, Math.ceil(labelW + arrowW) + 2 * TOOLTIP_PAD)
-    const groupLeft = (panelW - labelW - arrowW) / 2
-
-    const fullPanelW = panelW + 2 * TOOLTIP_PANEL.left
-    this.tooltipPanel
-      .setSize(fullPanelW, 32)
-      .setPosition(-TOOLTIP_PANEL.left, -TOOLTIP_PANEL.centerY)
-      .setVisible(!centered)
-    const leftW = Math.ceil(fullPanelW / 2) + 1
-    this.tooltipPanelV[0]
-      .setSize(leftW, 32)
-      .setPosition(-TOOLTIP_PANEL.left, -TOOLTIP_PANEL.centerY)
-      .setVisible(centered)
-    this.tooltipPanelV[1]
-      .setSize(fullPanelW - leftW, 32)
-      .setPosition(-TOOLTIP_PANEL.left + leftW, -TOOLTIP_PANEL.centerY)
-      .setVisible(centered)
-    this.tooltipLabel.setPosition(groupLeft + fullW / 2, TOOLTIP_TEXT_Y)
-    this.tooltipLine
-      .setSize(labelW, 1)
-      .setPosition(groupLeft, TOOLTIP_LINE.y)
-    this.tooltipArrow
-      .setVisible(hasArrow)
-      .setPosition(groupLeft + labelW + TOOLTIP_ARROW.gap, TOOLTIP_TEXT_Y + TOOLTIP_ARROW.y)
-
-    this.clearTooltipHop()
-    const x = centered
-      ? Phaser.Math.Clamp(Math.round(edgeX - panelW / 2), TOOLTIP_PANEL.left, this.scale.width - panelW - TOOLTIP_PANEL.left)
-      : edgeX + TOOLTIP_GAP
-    this.tooltip
-      .setPosition(x, y)
-      .setVisible(true)
-    this.tooltipHop = [
-      this.time.delayedCall(TOOLTIP_HOP_MS, () => this.tooltip.setY(y - 1)),
-      this.time.delayedCall(TOOLTIP_HOP_MS * 2, () => this.tooltip.setY(y)),
-    ]
-  }
-
-  private hideTooltip() {
-    this.clearTooltipHop()
-    this.tooltip.setVisible(false)
-  }
-
-  private clearTooltipHop() {
-    this.tooltipHop.forEach((timer) => timer.remove())
-    this.tooltipHop = []
+    this.tooltip.show(label, slot.x + slot.displayWidth / 2, slot.y, !!TOOL_LINKS[i])
   }
 
   private showObtained(item: string, color: string, onClose: () => void) {
@@ -1002,6 +929,8 @@ export class MainScene extends Phaser.Scene {
     place(1, this.mug, TODO_CORNER.mug)
     place(2, this.cat, TODO_CORNER.cat)
     place(3, this.diploma, TODO_CORNER.diploma)
+
+    this.avatar.place(W)
 
     const slot = this.toolItems[0].height
     const step = slot + TOOL_GAP
