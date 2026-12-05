@@ -11,6 +11,7 @@ import {
   TOOLTIP_TEXT_COLOR,
   TOOLTIP_TEXT_Y,
 } from './config/toolbar'
+import { canHover } from './effects/pointer'
 import { addText, inkWidth } from './Text'
 
 export function createTooltip(scene: Phaser.Scene) {
@@ -36,7 +37,7 @@ export function createTooltip(scene: Phaser.Scene) {
   root.once(Phaser.GameObjects.Events.DESTROY, clearHop)
 
   const show = (label: string, edgeX: number, y: number, hasArrow: boolean, centered = false) => {
-    if (!window.matchMedia('(hover: hover)').matches) return
+    if (!canHover()) return
     text.setText(label)
     const fullW = text.width
     const labelW = inkWidth(label)

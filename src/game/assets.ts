@@ -57,9 +57,9 @@ import mug from '../assets/props/mug.png'
 import papers from '../assets/props/papers.png'
 import cardArrow from '../assets/ui/card-btn-scroll.png'
 import catCard from '../assets/props/cat-card.png'
-import catCardBg from '../assets/backgrounds/cat-card-bg.png'
+import riceWallpaper from '../assets/icons/rice-wallpaper.png'
+import tunaWallpaper from '../assets/icons/tuna-wallpaper.png'
 import peterCard from '../assets/props/peter-card.png'
-import peterCardBg from '../assets/backgrounds/peter-card-bg.png'
 import platinum from '../assets/icons/platinum.png'
 import silver from '../assets/icons/silver.png'
 import diplomaItem from '../assets/props/diploma-item.png'
@@ -84,7 +84,6 @@ export const TEXTURE = {
   cardArrow: 'card-arrow',
   cat: 'cat',
   catCard: 'cat-card',
-  catCardBg: 'cat-card-bg',
   catDialogue: 'cat-dialogue',
   peterDialogue: 'peter-dialogue',
   buttonHover: 'button-hover',
@@ -116,7 +115,8 @@ export const TEXTURE = {
   papers: 'papers',
   platinum: 'platinum',
   peterCard: 'peter-card',
-  peterCardBg: 'peter-card-bg',
+  riceWallpaper: 'rice-wallpaper',
+  tunaWallpaper: 'tuna-wallpaper',
   silver: 'silver',
   peterPet: 'peter-pet',
   peterProfile: 'peter-profile',
@@ -217,9 +217,9 @@ export const IMAGES = {
   [TEXTURE.platinum]: platinum,
   [TEXTURE.cardArrow]: cardArrow,
   [TEXTURE.catCard]: catCard,
-  [TEXTURE.catCardBg]: catCardBg,
   [TEXTURE.peterCard]: peterCard,
-  [TEXTURE.peterCardBg]: peterCardBg,
+  [TEXTURE.riceWallpaper]: riceWallpaper,
+  [TEXTURE.tunaWallpaper]: tunaWallpaper,
   [TEXTURE.silver]: silver,
   [TEXTURE.star]: star,
   [TEXTURE.stats]: stats,

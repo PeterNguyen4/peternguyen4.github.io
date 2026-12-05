@@ -13,12 +13,12 @@ import {
   HOVER_SUFFIX,
   OUTLINE_LUMA,
 } from '../config/hover'
+import { canHover } from './pointer'
 
 let lastHoverSfx = 0
-const canHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches
 
 export function playHoverSound(scene: Phaser.Scene) {
-  if (!canHover) return
+  if (!canHover()) return
   const now = scene.time.now
   if (now - lastHoverSfx < HOVER_SFX_COOLDOWN_MS || !scene.cache.audio.exists(AUDIO.hover)) return
   lastHoverSfx = now
@@ -39,8 +39,8 @@ export function makeHoverable(scene: Phaser.Scene, image: Phaser.GameObjects.Ima
       x >= 0 && y >= 0 && x < width && y < height && mask[(y | 0) * width + (x | 0)] === 1,
   )
   image.input!.cursor = 'pointer'
-  if (!canHover) return
   image.on('pointerover', () => {
+    if (!canHover()) return
     image.setTexture(hoverKey)
     playHoverSound(scene)
   })
@@ -75,8 +75,8 @@ export function makeHoverableSprite(
       mask[(y | 0) * sheetWidth + frameIndex() * frameWidth + (x | 0)] === 1,
   )
   sprite.input!.cursor = 'pointer'
-  if (!canHover) return
   sprite.on('pointerover', () => {
+    if (!canHover()) return
     over = true
     if (isDisabled()) return
     sprite.setTexture(hoverKey, frameIndex())

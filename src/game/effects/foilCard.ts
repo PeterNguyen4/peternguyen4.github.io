@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { CARD_EASE_MS, CARD_MAX_TIP_DEG, CARD_MAX_TURN_DEG, CARD_LIFT, CARD_QUAD_PAD, CARD_STRIPE, CARD_SWIPE, type CardDef } from '../config/card'
+import { CARD_EASE_MS, CARD_LIFT, CARD_QUAD_PAD, CARD_STRIPE, CARD_SWIPE, CARD_TILT, type CardDef } from '../config/card'
 
 export type FoilMode = 'silver' | 'platinum'
 
@@ -12,6 +12,7 @@ uniform vec2 uTilt;
 uniform float uStripe;
 uniform float uSlope;
 uniform float uRise;
+uniform float uSlide;
 uniform float uPlatinum;
 uniform vec2 uShadowOffset;
 uniform vec3 uShadowColor;
@@ -75,7 +76,7 @@ vec4 sampleCard(vec2 uv) {
 
 void main() {
   vec2 p = (vec2(outTexCoord.x, 1.0 - outTexCoord.y) - 0.5) * uQuad;
-  vec2 uv = cardUv(p + vec2(0.0, uRise));
+  vec2 uv = cardUv(p + vec2(-uSlide, uRise));
   vec4 col = sampleCard(uv);
 
   vec2 texel = floor(uv * uSize);
@@ -108,11 +109,12 @@ export function addFoilCard(scene: Phaser.Scene, x: number, y: number, def: Card
   const { width, height } = scene.textures.getFrame(key)
   const quadW = Math.ceil(width * CARD_QUAD_PAD)
   const quadH = Math.ceil(height * CARD_QUAD_PAD)
-  const maxTurn = Phaser.Math.DegToRad(CARD_MAX_TURN_DEG)
-  const maxTip = Phaser.Math.DegToRad(CARD_MAX_TIP_DEG)
+  const { turnDeg, turnGain, tipDeg, tipGain, slide } = CARD_TILT
+  const maxTurn = Phaser.Math.DegToRad(turnDeg)
+  const maxTip = Phaser.Math.DegToRad(tipDeg)
   const tilt = { x: 0, y: 0 }
   const target = { x: 0, y: 0 }
-  const { travelX, travelY, offscreen, exitEaseMs } = CARD_STRIPE
+  const { perTurnDeg, perTipDeg, offscreen, exitEaseMs } = CARD_STRIPE
   const slope = (CARD_STRIPE.slope * height) / width
   const middle = (1 + slope) / 2
   const offLow = middle - offscreen
@@ -136,6 +138,7 @@ export function addFoilCard(scene: Phaser.Scene, x: number, y: number, def: Card
         set('uStripe', stripe.value)
         set('uSlope', slope)
         set('uRise', lift * rise)
+        set('uSlide', (tilt.x / maxTurn) * slide)
         set('uPlatinum', getMode() === 'platinum' ? 1 : 0)
         set('uShadowOffset', [
           Phaser.Math.Linear(restShadow.x, liftedShadow.x, lift),
@@ -154,9 +157,10 @@ export function addFoilCard(scene: Phaser.Scene, x: number, y: number, def: Card
   const lean = (_pointer: Phaser.Input.Pointer, localX: number, localY: number) => {
     const nx = Phaser.Math.Clamp((localX - quadW / 2) / (width / 2), -1, 1)
     const ny = Phaser.Math.Clamp((localY - quadH / 2) / (height / 2), -1, 1)
-    target.x = -nx * maxTurn
-    target.y = ny * maxTip
-    stripe.target = middle - nx * travelX - ny * travelY
+    target.x = -Math.tanh(nx * turnGain) * maxTurn
+    target.y = Math.tanh(ny * tipGain) * maxTip
+    const shift = Phaser.Math.RadToDeg(target.x) * perTurnDeg - Phaser.Math.RadToDeg(target.y) * perTipDeg
+    stripe.target = middle + shift * (1 + slope)
     if (!hovering && (stripe.value <= offLow + 0.1 || stripe.value >= offHigh - 0.1)) {
       stripe.value = stripe.target < middle ? offLow : offHigh
     }

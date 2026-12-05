@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { AUDIO, TEXTURE } from './assets'
-import { CARD_SWIPE, CARD_VIEW, type CardDef } from './config/card'
+import { CARD_SWIPE, CARD_VIEW, CARD_WALLPAPER, type CardDef } from './config/card'
 import { POPUP_DEPTH, POPUP_SFX_VOLUME } from './config/popup'
 import { TOOLTIP_LIFT } from './config/toolbar'
 import { addFoilCard, type FoilMode } from './effects/foilCard'
@@ -14,6 +14,23 @@ const MODES: { mode: FoilMode; icon: string; label: string }[] = [
 
 function playSfx(scene: Phaser.Scene, key: string) {
   if (scene.cache.audio.exists(key)) scene.sound.play(key, { volume: POPUP_SFX_VOLUME })
+}
+
+function wallpaperTile(scene: Phaser.Scene, { wallpaper, color }: CardDef) {
+  const key = `${wallpaper}-tile`
+  if (scene.textures.exists(key)) return key
+  const { cell } = CARD_WALLPAPER
+  const canvas = scene.textures.createCanvas(key, cell * 2, cell * 2)
+  if (!canvas) return wallpaper
+  const icon = scene.textures.get(wallpaper).getSourceImage() as HTMLImageElement
+  const inset = Math.floor((cell - icon.width) / 2)
+  const ctx = canvas.getContext()
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, cell * 2, cell * 2)
+  ctx.drawImage(icon, inset, inset)
+  ctx.drawImage(icon, cell + inset, cell + inset)
+  canvas.refresh()
+  return key
 }
 
 export function showCard(scene: Phaser.Scene, cards: CardDef[], onClose?: () => void) {
@@ -52,7 +69,7 @@ export function showCard(scene: Phaser.Scene, cards: CardDef[], onClose?: () => 
 
     let backdropPressed = false
     const backdrop = scene.add
-      .tileSprite(0, 0, W, H, def.background)
+      .tileSprite(0, 0, W, H, wallpaperTile(scene, def))
       .setOrigin(0)
       .setInteractive()
       .on('pointerdown', () => (backdropPressed = true))
