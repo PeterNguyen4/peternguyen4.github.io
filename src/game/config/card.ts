@@ -2,17 +2,15 @@ import { TEXTURE } from '../assets'
 
 export interface CardDef {
   art: string
-  wallpaper: string
-  color: string
   shadow: number
 }
 
 export const CARDS = {
-  peter: { art: TEXTURE.peterCard, wallpaper: TEXTURE.riceWallpaper, color: '#4c3122', shadow: 0x371f12 },
-  cat: { art: TEXTURE.catCard, wallpaper: TEXTURE.tunaWallpaper, color: '#31474c', shadow: 0x1d3358 },
+  peter: { art: TEXTURE.peterCard, shadow: 0x050408 },
+  cat: { art: TEXTURE.catCard, shadow: 0x050408 },
 } satisfies Record<string, CardDef>
 
-export const CARD_WALLPAPER = { cell: 48 }
+export const CARD_SPOTLIGHT = { base: 0x0e0c12, light: 0x4a4350, bands: 6, radius: 1.3 }
 
 export const CARD_TILT = { turnDeg: 21, turnGain: 1, tipDeg: 19, tipGain: 3, slide: 1.5 }
 export const CARD_QUAD_PAD = 1.35
