@@ -30,3 +30,4 @@ export const TOOLTIP_TEXT_Y = -1.5
 export const TOOLTIP_LINE = { color: 0x544444, y: 3.5 }
 export const TOOLTIP_ARROW = { size: 5, gap: 2, y: 0 }
 export const TOOLTIP_HOP_MS = 80
+export const TOOLTIP_LIFT = 13.5

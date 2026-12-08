@@ -1,4 +1,5 @@
 import music from '../assets/audio/byte_roast.mp3'
+import cardSound from '../assets/audio/card.mp3'
 import clickSound from '../assets/audio/click.mp3'
 import dialogueBlip from '../assets/audio/dialogue.mp3'
 import furScratch from '../assets/audio/fur-scratch.mp3'
@@ -54,11 +55,18 @@ import coffeeTub from '../assets/props/coffee-tub.png'
 import counter from '../assets/props/counter.png'
 import mug from '../assets/props/mug.png'
 import papers from '../assets/props/papers.png'
+import cardArrow from '../assets/ui/card-btn-scroll.png'
+import cardArrowHover from '../assets/ui/card-btn-scroll-hover.png'
+import catCard from '../assets/props/cat-card.png'
+import peterCard from '../assets/props/peter-card.png'
+import platinum from '../assets/icons/platinum.png'
+import silver from '../assets/icons/silver.png'
 import diplomaItem from '../assets/props/diploma-item.png'
 import diplomaWall from '../assets/props/diploma-wall.png'
 import heart from '../assets/icons/heart.png'
 import catDialogue from '../assets/props/cat-dialogue.png'
 import peterDialogue from '../assets/props/peter-dialogue.png'
+import avatarSheet from '../assets/sprites/avatar-spritesheet.png'
 import catSheet from '../assets/sprites/cat-spritesheet.png'
 import peterProfileSheet from '../assets/sprites/peter-profile-spritesheet.png'
 import peterPetSheet from '../assets/sprites/peter-pet-spritesheet.png'
@@ -67,11 +75,15 @@ import steamSheet from '../assets/sprites/coffee-steam-spritesheet.png'
 
 export const TEXTURE = {
   arrow: 'arrow',
+  avatar: 'avatar',
   aws: 'aws',
   banner: 'banner',
   bannerTall: 'banner-tall',
   button: 'button',
+  cardArrow: 'card-arrow',
+  cardArrowHover: 'card-arrow-hover',
   cat: 'cat',
+  catCard: 'cat-card',
   catDialogue: 'cat-dialogue',
   peterDialogue: 'peter-dialogue',
   buttonHover: 'button-hover',
@@ -101,6 +113,9 @@ export const TEXTURE = {
   postgresql: 'postgresql',
   profileIcon: 'profile-icon',
   papers: 'papers',
+  platinum: 'platinum',
+  peterCard: 'peter-card',
+  silver: 'silver',
   peterPet: 'peter-pet',
   peterProfile: 'peter-profile',
   python: 'python',
@@ -125,6 +140,7 @@ export const TEXTURE = {
 
 export const AUDIO = {
   music: 'music',
+  card: 'card',
   click: 'click',
   dialogue: 'dialogue',
   furScratch: 'fur-scratch',
@@ -139,6 +155,7 @@ export const AUDIO = {
 
 export const SOUNDS = {
   [AUDIO.music]: music,
+  [AUDIO.card]: cardSound,
   [AUDIO.click]: clickSound,
   [AUDIO.dialogue]: dialogueBlip,
   [AUDIO.furScratch]: furScratch,
@@ -195,6 +212,12 @@ export const IMAGES = {
   [TEXTURE.mug]: mug,
   [TEXTURE.night]: night,
   [TEXTURE.papers]: papers,
+  [TEXTURE.platinum]: platinum,
+  [TEXTURE.cardArrow]: cardArrow,
+  [TEXTURE.cardArrowHover]: cardArrowHover,
+  [TEXTURE.catCard]: catCard,
+  [TEXTURE.peterCard]: peterCard,
+  [TEXTURE.silver]: silver,
   [TEXTURE.star]: star,
   [TEXTURE.stats]: stats,
   [TEXTURE.termination]: termination,
@@ -213,6 +236,7 @@ export const IMAGES = {
 } as const
 
 export const SPRITESHEETS = {
+  [TEXTURE.avatar]: { url: avatarSheet, frameWidth: 44, frameHeight: 44 },
   [TEXTURE.cat]: { url: catSheet, frameWidth: 64, frameHeight: 48 },
   [TEXTURE.peterPet]: { url: peterPetSheet, frameWidth: 192, frameHeight: 128 },
   [TEXTURE.peterProfile]: { url: peterProfileSheet, frameWidth: 128, frameHeight: 128 },
