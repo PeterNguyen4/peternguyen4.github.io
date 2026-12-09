@@ -20,9 +20,8 @@ function spotlightTexture(scene: Phaser.Scene, width: number, height: number, x:
   const key = 'card-spotlight'
   if (scene.textures.exists(key)) scene.textures.remove(key)
   const canvas = scene.textures.createCanvas(key, width, height)!
-  const { base, light, bands, radius } = CARD_SPOTLIGHT
-  const from = Phaser.Display.Color.IntegerToColor(base)
-  const to = Phaser.Display.Color.IntegerToColor(light)
+  const { base, shade, bands, radius } = CARD_SPOTLIGHT
+  const color = Phaser.Display.Color.IntegerToColor(base)
   const ctx = canvas.getContext()
   const image = ctx.createImageData(width, height)
   const reach = cardH * radius
@@ -31,10 +30,7 @@ function spotlightTexture(scene: Phaser.Scene, width: number, height: number, x:
       const falloff = Math.max(0, 1 - Math.hypot(px - x, py - y) / reach)
       const dither = ((px + py) % 2) * 0.5
       const t = Math.min(bands, Math.floor(falloff * bands + dither)) / bands
-      image.data.set(
-        [from.red + (to.red - from.red) * t, from.green + (to.green - from.green) * t, from.blue + (to.blue - from.blue) * t, 255],
-        (py * width + px) * 4,
-      )
+      image.data.set([color.red, color.green, color.blue, Math.round(255 * shade * (1 - t))], (py * width + px) * 4)
     }
   }
   ctx.putImageData(image, 0, 0)
@@ -81,14 +77,20 @@ export function showCard(scene: Phaser.Scene, cards: CardDef[], onClose?: () => 
   }
 
   const build = () => {
-    const { width: W, height: H } = scene.scale
-    const { fillW, fillH, gap, buttonGap, closeGap, arrowGap, arrowHit, pressDepth } = CARD_VIEW
+    const { fillW, fillH, gap, buttonGap, arrowHit, pressDepth, narrow } = CARD_VIEW
+    const portrait = scene.scale.width < scene.scale.height
+    const zoom = scene.registry.get('zoom') as number
+    const fitted = Math.min(scene.scale.width / narrow.width, scene.scale.height / narrow.height)
+    const viewScale = portrait ? Math.max(1, Math.floor(fitted * zoom) / zoom) : 1
+    const W = Math.ceil(scene.scale.width / viewScale)
+    const H = Math.ceil(scene.scale.height / viewScale)
+    const { closeGap, arrowGap } = portrait ? narrow : CARD_VIEW
     const def = cards[index]
-    const container = scene.add.container(0, 0).setDepth(POPUP_DEPTH)
+    const container = scene.add.container(0, 0).setDepth(POPUP_DEPTH).setScale(viewScale)
 
     let backdropPressed = false
     const backdrop = scene.add
-      .rectangle(0, 0, W, H, CARD_SPOTLIGHT.base)
+      .tileSprite(0, 0, W, H, TEXTURE.cardWood)
       .setOrigin(0)
       .setInteractive()
       .on('pointerdown', () => (backdropPressed = true))
@@ -100,7 +102,7 @@ export function showCard(scene: Phaser.Scene, cards: CardDef[], onClose?: () => 
     const slotSize = scene.textures.getFrame(TEXTURE.toolItem).width
     const art = scene.textures.getFrame(def.art)
     const fit = Math.min((W * fillW) / art.width, (H * fillH) / art.height)
-    const scale = fit < 1 ? fit : Math.floor(fit)
+    const scale = portrait ? 1 : fit < 1 ? fit : Math.floor(fit)
     const cardW = Math.round(art.width * scale)
     const cardH = Math.round(art.height * scale)
     const centerX = Math.round(W / 2)

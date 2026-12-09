@@ -57,6 +57,7 @@ import mug from '../assets/props/mug.png'
 import papers from '../assets/props/papers.png'
 import cardArrow from '../assets/ui/card-btn-scroll.png'
 import cardArrowHover from '../assets/ui/card-btn-scroll-hover.png'
+import cardWood from '../assets/backgrounds/card-wood.png'
 import catCard from '../assets/props/cat-card.png'
 import peterCard from '../assets/props/peter-card.png'
 import platinum from '../assets/icons/platinum.png'
@@ -82,6 +83,7 @@ export const TEXTURE = {
   button: 'button',
   cardArrow: 'card-arrow',
   cardArrowHover: 'card-arrow-hover',
+  cardWood: 'card-wood',
   cat: 'cat',
   catCard: 'cat-card',
   catDialogue: 'cat-dialogue',
@@ -215,6 +217,7 @@ export const IMAGES = {
   [TEXTURE.platinum]: platinum,
   [TEXTURE.cardArrow]: cardArrow,
   [TEXTURE.cardArrowHover]: cardArrowHover,
+  [TEXTURE.cardWood]: cardWood,
   [TEXTURE.catCard]: catCard,
   [TEXTURE.peterCard]: peterCard,
   [TEXTURE.silver]: silver,
