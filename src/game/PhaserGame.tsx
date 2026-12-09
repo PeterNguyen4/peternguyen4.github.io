@@ -46,9 +46,11 @@ export function PhaserGame() {
         scale: { mode: Phaser.Scale.NONE, width, height, autoRound: false },
         scene: MainScene,
       })
+      game.registry.set('zoom', zoom)
       styleCanvas(game, el, dpr, zoom)
       observer = new ResizeObserver(() => {
         const next = measure(el)
+        game!.registry.set('zoom', next.zoom)
         game!.scale.resize(next.width, next.height)
         styleCanvas(game!, el, next.dpr, next.zoom)
       })

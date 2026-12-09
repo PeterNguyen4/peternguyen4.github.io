@@ -16,6 +16,7 @@ uniform float uSlide;
 uniform float uPlatinum;
 uniform vec2 uShadowOffset;
 uniform vec3 uShadowColor;
+uniform float uShadowAlpha;
 varying vec2 outTexCoord;
 
 float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
@@ -94,7 +95,7 @@ void main() {
     }
   }
 
-  if (col.a < 0.5 && sampleCard(cardUv(p - uShadowOffset)).a > 0.5) col = vec4(uShadowColor, 1.0);
+  if (col.a < 0.5 && sampleCard(cardUv(p - uShadowOffset)).a > 0.5) col = vec4(uShadowColor * uShadowAlpha, uShadowAlpha);
 
   gl_FragColor = col;
 }
@@ -121,7 +122,7 @@ export function addFoilCard(scene: Phaser.Scene, x: number, y: number, def: Card
   const offHigh = middle + offscreen
   const stripe = { value: offHigh, target: offHigh }
   const shadow = Phaser.Display.Color.IntegerToColor(def.shadow)
-  const { rise, restShadow, liftedShadow } = CARD_LIFT
+  const { rise, restShadow, liftedShadow, shadowAlpha } = CARD_LIFT
   let lift = 0
   let hovering = false
   let swiped: number | null = null
@@ -145,6 +146,7 @@ export function addFoilCard(scene: Phaser.Scene, x: number, y: number, def: Card
           Phaser.Math.Linear(restShadow.y, liftedShadow.y, lift),
         ])
         set('uShadowColor', [shadow.redGL, shadow.greenGL, shadow.blueGL])
+        set('uShadowAlpha', shadowAlpha)
       },
     },
     x,
