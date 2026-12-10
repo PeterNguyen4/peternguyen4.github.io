@@ -51,7 +51,7 @@ export const STARS_INSET = 2
 export const COFFEE_CTA = { text: "LET'S CHAT", padding: { x: 8, y: 7 }, labelOffsetY: -1, arrowOffsetY: -2, offsetX: 36, offsetY: 4, edge: 5, pressDepth: 1 }
 export const CTA_ARROW_GAP = 3
 export const CTA_ARROW_TINT = 0xd9bf8c
-export const ERWIX_URL = 'https://erwix.net/'
+export const ERWIX_URL = 'https://github.com/PeterNguyen4/Erwix'
 export const ERWIX_FALLBACK_URL = 'https://github.com/PeterNguyen4/Erwix'
 export const CONTACT_GMAIL = 'https://mail.google.com/mail/?view=cm&fs=1&to=peternguyen644@gmail.com&su=Hello%20Peter'
 
